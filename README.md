@@ -11,8 +11,19 @@ Fichiers bruts Zeek (conn.log.labeled) -> validation et nettoyage -> MongoDB (fl
 ## Données
 
 Jeu de données IoT-23 (Stratosphere Laboratory), 23 captures (20 malveillantes, 3 bénignes).
-Seuls les fichiers bruts officiels sont utilisés (bro/conn.log.labeled), archive iot_23_datasets_small.tar.gz : https://www.stratosphereips.org/datasets-iot23
-Les CSV Kaggle et toute copie prétraitée sont interdits. Les données ne sont pas versionnées dans Git.
+Page officielle : https://www.stratosphereips.org/datasets-iot23
+
+Seuls les fichiers bruts officiels sont utilisés (bro/conn.log.labeled). Les CSV Kaggle et toute copie prétraitée sont interdits. Les données ne sont pas versionnées dans Git.
+
+### Télécharger les données (environ 8,7 Go)
+
+Archive légère : https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/iot_23_datasets_small.tar.gz
+
+    mkdir data\raw
+    curl.exe -L -o data\raw\iot_23_datasets_small.tar.gz https://mcfp.felk.cvut.cz/publicDatasets/IoT-23-Dataset/iot_23_datasets_small.tar.gz
+    tar -xzf data\raw\iot_23_datasets_small.tar.gz -C data\raw
+
+Prévoir environ 9 Go pour l'archive et de la place supplémentaire pour l'extraction (vérifiez l'espace disque avant).
 
 ## Structure du dépôt
 
