@@ -1,0 +1,13 @@
+﻿# Raw and generated data
+*.tar.gz
+*.log
+*.labeled
+*.csv
+data/
+raw/
+out/
+# Secrets and Python junk
+.env
+__pycache__/
+*.pyc
+.venv/

@@ -1,0 +1,43 @@
+{
+  "capture_id": "CTU-Honeypot-Capture-5-1",
+  "source_file": "raw\\opt\\Malware-Project\\BigDataset\\IoTScenarios\\CTU-Honeypot-Capture-5-1\\bro\\conn.log.labeled",
+  "sha256": "f36db06e7d6ba7364e932a5b003f75835e004b320d70019e8a2f0ba8685d9262",
+  "data_lines_in_file": 1374,
+  "rows_raw": 1374,
+  "rows_bad_lines": 0,
+  "rows_kept": 1374,
+  "rows_dropped_invalid": 0,
+  "duplicate_uid_in_chunks": 0,
+  "labels": {
+    "benign": 1374
+  },
+  "detailed_labels": {
+    "none": 1374
+  },
+  "missing": {
+    "capture_id": 0,
+    "ts": 0,
+    "uid": 0,
+    "src_ip": 0,
+    "src_port": 0,
+    "dst_ip": 0,
+    "dst_port": 0,
+    "proto": 0,
+    "service": 454,
+    "duration": 298,
+    "src_bytes": 298,
+    "dst_bytes": 298,
+    "conn_state": 0,
+    "local_orig": 1374,
+    "local_resp": 1374,
+    "missed_bytes": 0,
+    "history": 86,
+    "src_pkts": 0,
+    "src_ip_bytes": 0,
+    "dst_pkts": 0,
+    "dst_ip_bytes": 0,
+    "label": 0,
+    "detailed_label": 0,
+    "ts_epoch": 0
+  }
+}

@@ -1,0 +1,55 @@
+
+##### Lancement 2026-12-01T18:00:47 (max-mb=3000.0, force=False)
+== CTU-Honeypot-Capture-4-1  (0.1 Mo)
+   CSV déjà présent, parse ignoré (temps de parse = 0)
+   452 lignes, parse 0.0s, ingestion 1.4s
+== CTU-Honeypot-Capture-5-1  (0.2 Mo)
+   1,374 lignes, parse 0.7s, ingestion 1.2s
+== Somfy-01  (0.0 Mo)
+   CSV déjà présent, parse ignoré (temps de parse = 0)
+   130 lignes, parse 0.0s, ingestion 1.3s
+== CTU-IoT-Malware-Capture-1-1  (141.4 Mo)
+   1,008,748 lignes, parse 18.1s, ingestion 33.7s
+== CTU-IoT-Malware-Capture-17-1  (7,762.3 Mo)
+   ignorée (fichier plus gros que --max-mb)
+== CTU-IoT-Malware-Capture-20-1  (0.4 Mo)
+   3,209 lignes, parse 0.7s, ingestion 1.3s
+== CTU-IoT-Malware-Capture-21-1  (0.4 Mo)
+   3,286 lignes, parse 0.6s, ingestion 1.4s
+== CTU-IoT-Malware-Capture-3-1  (23.3 Mo)
+   156,103 lignes, parse 4.7s, ingestion 11.9s
+== CTU-IoT-Malware-Capture-33-1  (7,503.4 Mo)
+   ignorée (fichier plus gros que --max-mb)
+== CTU-IoT-Malware-Capture-34-1  (2.9 Mo)
+   CSV déjà présent, parse ignoré (temps de parse = 0)
+   23,145 lignes, parse 0.0s, ingestion 4.0s
+== CTU-IoT-Malware-Capture-35-1  (1,278.1 Mo)
+   10,447,787 lignes, parse 302.9s, ingestion 521.8s
+== CTU-IoT-Malware-Capture-36-1  (1,705.0 Mo)
+   13,645,098 lignes, parse 430.1s, ingestion 733.4s
+== CTU-IoT-Malware-Capture-39-1  (10,381.1 Mo)
+   ignorée (fichier plus gros que --max-mb)
+== CTU-IoT-Malware-Capture-42-1  (0.6 Mo)
+   4,426 lignes, parse 1.3s, ingestion 1.6s
+== CTU-IoT-Malware-Capture-43-1  (8,929.5 Mo)
+   ignorée (fichier plus gros que --max-mb)
+== CTU-IoT-Malware-Capture-44-1  (0.0 Mo)
+   CSV déjà présent, parse ignoré (temps de parse = 0)
+   237 lignes, parse 0.0s, ingestion 1.6s
+== CTU-IoT-Malware-Capture-48-1  (507.1 Mo)
+   3,394,338 lignes, parse 100.1s, ingestion 195.7s
+== CTU-IoT-Malware-Capture-49-1  (814.1 Mo)
+   5,410,561 lignes, parse 178.3s, ingestion 379.5s
+== CTU-IoT-Malware-Capture-52-1  (2,928.1 Mo)
+   19,781,378 lignes, parse 808.9s, ingestion 1402.6s
+== CTU-IoT-Malware-Capture-60-1  (445.9 Mo)
+   3,581,028 lignes, parse 135.8s, ingestion 204.0s
+== CTU-IoT-Malware-Capture-7-1  (1,508.0 Mo)
+   11,454,714 lignes, parse 283.3s, ingestion 749.5s
+== CTU-IoT-Malware-Capture-8-1  (1.4 Mo)
+   10,403 lignes, parse 0.9s, ingestion 1.3s
+== CTU-IoT-Malware-Capture-9-1  (947.4 Mo)
+   6,378,293 lignes, parse 158.9s, ingestion 229.9s
+
+Terminé : 19 capture(s) traitée(s), 4 ignorée(s) (taille), 0 en échec 
+Résumés écrits dans results/
