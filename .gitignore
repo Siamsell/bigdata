@@ -1,5 +1,6 @@
 ﻿# Raw and generated data
 *.tar.gz
+*gz
 *.log
 *.labeled
 *.csv

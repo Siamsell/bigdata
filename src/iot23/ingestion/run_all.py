@@ -1,4 +1,4 @@
-"""Lance parse + ingestion sur toutes les captures d'un dossier, mesure les temps,
+﻿"""Lance parse + ingestion sur toutes les captures d'un dossier, mesure les temps,
 et produit results/ingest_times.csv + results/quality_summary.csv (pour le rapport).
 
 Usage:
@@ -67,12 +67,12 @@ def main():
             log("   CSV déjà présent, parse ignoré (temps de parse = 0)", fh)
             t_parse = 0.0
         else:
-            rc, t_parse, err = run([sys.executable, "parse_iot23.py", str(src)])
+            rc, t_parse, err = run([sys.executable, str(Path(__file__).parent / "parse_iot23.py"), str(src)])
             if rc:
                 log(f"   ERREUR parse: {err}", fh)
                 failed.append(cid)
                 continue
-        rc, t_ing, err = run([sys.executable, "ingest_mongo.py", str(out), "--uri", a.uri])
+        rc, t_ing, err = run([sys.executable, str(Path(__file__).parent / "ingest_mongo.py"), str(out), "--uri", a.uri])
         if rc:
             log(f"   ERREUR ingestion: {err}", fh)
             failed.append(cid)

@@ -1,72 +1,29 @@
 # Passation Partie A : base MongoDB IoT-23
 
-Document pour la Partie B (Neo4j, Redis) et la Partie C (features, classifieurs).
+## Connexion
+- URI : `mongodb://localhost:27017` (Docker Compose, MongoDB 7), base `iot23`
+- Collections : `flows` (325 309 946 documents, 23 captures) et `captures` (1 document de provenance par capture)
+- Source : fichiers bruts Zeek `conn.log.labeled` (Stratosphere), aucune copie Kaggle.
 
-## 1. Connexion
-- Base : `iot23`. Collections : `flows` (un document par flux) et `captures` (fiche de provenance par capture).
-- Chaîne de connexion (machine de Rania) : `mongodb://localhost:27017`
-- Démarrage : `docker compose up -d` dans le dossier du projet.
+## Schéma d'un flux (collection `flows`)
+capture_id, ts (datetime), ts_epoch (float, secondes), uid, src_ip, src_port, dst_ip, dst_port, proto, service, duration, src_bytes, dst_bytes, conn_state, missed_bytes, history, src_pkts, src_ip_bytes, dst_pkts, dst_ip_bytes, label (benign/malicious), detailed_label.
+Champs absents = valeur manquante (ex. `service`, `history`, `duration` parfois). `local_orig` et `local_resp` sont toujours vides et ne sont pas stockés.
 
-## 2. Contenu chargé
-- Source : fichiers bruts officiels Zeek `conn.log.labeled` (Stratosphere IPS). Aucune version Kaggle ou prétraitée.
-- 19 captures chargées, 75 304 710 flux (égal au nombre de lignes conservées par le parseur, 0 écart).
-- Période : du 2018-05-09 15:30:31 UTC au 2019-09-21 00:39:50 UTC.
-- NON chargées : les 4 plus grosses captures (17-1, 33-1, 39-1, 43-1, environ 35 Go de texte). Raison : temps et espace disque. Le jeu chargé n'est donc pas les 325 millions de flux du jeu complet.
-- Taille MongoDB : données 29 789 Mo, stockage compressé 5 423 Mo, index 6 679 Mo (mesure avant le dernier index).
+## Index disponibles
+capture_id+uid, src_ip+ts, dst_ip+ts, ts, ts_epoch+capture_id, label+detailed_label, proto+dst_port.
+Toujours filtrer sur un index : un scan complet prend environ 2 à 3 minutes.
 
-## 3. Schéma d'un document `flows`
-`capture_id, uid, ts (date), ts_epoch (nombre), src_ip, src_port, dst_ip, dst_port, proto, service, duration, src_bytes, dst_bytes, conn_state, missed_bytes, history, src_pkts, src_ip_bytes, dst_pkts, dst_ip_bytes, label, detailed_label`
-- Un champ manquant dans le fichier brut (`-`) est ABSENT du document (pas de valeur 0 inventée). Cela concerne par exemple `service`, `duration`, `history`.
-- `local_orig` et `local_resp` ne sont pas stockés : vides à 100 % dans IoT-23.
-- `ts` est une vraie date MongoDB mais n'a que la milliseconde. Pour ordonner des flux de façon exacte, utiliser `ts_epoch` (secondes avec décimales).
-- `label` vaut `benign` ou `malicious`. `detailed_label` vaut `none` pour les flux bénins.
-- Identifiant unique d'un flux : le couple `(capture_id, uid)`.
+## Exemples de requêtes (pymongo)
+- Flux d'une capture : `flows.find({"capture_id": "CTU-IoT-Malware-Capture-1-1"})`
+- Flux d'une IP sur une plage : `flows.find({"src_ip": ip, "ts": {"$gte": t0, "$lt": t1}}).sort("ts", 1)`
+- Flux d'une capture dans l'ordre du temps : `flows.find({"capture_id": c}).sort("ts_epoch", 1)`
 
-## 4. Index existants
-| Index | Usage |
-|---|---|
-| `(capture_id, uid)` unique | pas de doublon si on relance le chargement |
-| `(src_ip, ts)` | flux d'une IP source dans le temps |
-| `(dst_ip, ts)` | flux vers une IP destination |
-| `(label, detailed_label)` | filtres par classe |
-| `(ts)` | fenêtres temporelles |
-| `(proto, dst_port)` | filtres par service |
-| `(capture_id, ts_epoch)` | lire une capture dans l'ordre du temps (rejeu Redis Streams) |
+## Partie B (Neo4j / Redis)
+Nœuds : src_ip, dst_ip. Relations : un flux. Champs utiles : dst_port, proto, src_bytes, dst_bytes, label. `ts` est un vrai datetime, utilisable pour les fenêtres temporelles et le rejeu Redis Streams (trier par ts_epoch). Lire par capture, jamais toute la collection d'un coup.
 
-Temps de construction mesurés sur 75 M de flux : `ts` 95,9 s (borne haute, reprise après redémarrage), `proto+dst_port` 113,4 s, `capture_id+ts_epoch` 138,7 s. Les trois autres index n'ont pas été chronométrés (crash de Docker pendant la construction).
-
-## 5. Répartition des classes (chiffres réels)
-- benign : 8 866 191 (11,8 %). malicious : 66 438 519 (88,2 %).
-- detailed_label : PartOfAHorizontalPortScan 35 611 571 ; Okiru 24 960 141 ; none 8 866 191 ; DDoS 5 817 738 ; C&C-HeartBeat 21 561 ; C&C 16 967 ; Attack 8 717 ; C&C-PartOfAHorizontalPortScan 888 ; C&C-HeartBeat-Attack 834 ; C&C-FileDownload 39 ; C&C-Torii 30 ; FileDownload 17 ; C&C-HeartBeat-FileDownload 11 ; Okiru-Attack 3 ; C&C-Mirai 2.
-- Protocoles : tcp 74 714 198 ; udp 554 911 ; icmp 35 601.
-- Les classes rares (moins de 100 flux) ne permettent pas un classifieur multi-classe fiable : les regrouper ou les écarter.
-
-## 6. Pour la Partie B (Neo4j, Redis)
-- Lire une capture dans l'ordre : `db.flows.find({capture_id: "..."}).sort({ts_epoch: 1})` (index prévu).
-- Flux d'une IP : `db.flows.find({src_ip: "192.168.2.5", ts: {$gte: d1, $lt: d2}})`.
-- Les IP sont des chaînes de caractères.
-- Charger Neo4j par lots (par capture), pas les 75 M d'un coup.
-
-## 7. Pour la Partie C (features, classifieurs)
-- Ne PAS utiliser comme features : `src_ip`, `dst_ip`, `ts`, `ts_epoch`, `uid`, `capture_id` (risque de surapprentissage au jeu de données).
-- Features numériques possibles : `duration, src_bytes, dst_bytes, src_pkts, dst_pkts, src_ip_bytes, dst_ip_bytes, missed_bytes, dst_port, proto, conn_state`. Pour les valeurs absentes, décider et documenter (par exemple 0 pour `duration` absente, avec un indicateur « absent »).
-- Attention au découpage train/test : presque tous les flux bénins sont dans la capture 35-1 (environ 8,26 M sur 8,87 M, calcul fait à partir du tableau qualité). Un découpage par capture mettrait presque tout le bénin d'un seul côté. Proposer un découpage par capture pour les malveillants et un découpage temporel au sein de 35-1, à valider avec Rania.
-- Déséquilibre : 88 % de malveillant. Utiliser rappel, précision, F1 et matrice de confusion, pas seulement l'exactitude.
-- Les agrégations sur toute la base prennent 76 à 102 s : pré-calculer les résumés pour le tableau de bord.
-
-## 8. Benchmark (médiane de 3 exécutions, 75 304 710 flux)
-| Requête | Résultats | Avec index | Scan complet | Gain |
-|---|---|---|---|---|
-| Une IP source, 1 heure | 7 284 | 0,004 s | 31,1 s | x7 566 |
-| Fenêtre de 10 minutes | 1 313 | 0,004 s | 35,9 s | x9 513 |
-| tcp vers le port 23 | 33,5 M | 7,3 s | 40,8 s | x5,6 |
-| Tous les flux malveillants | 66,4 M | 13,9 s | 43,6 s | x3,1 |
-
-L'index aide beaucoup quand la requête est sélective, peu quand elle touche presque toutes les données.
-
-## 9. Partager la base (commandes NON TESTÉES)
-```
-docker compose exec -T mongo mongodump --db iot23 --archive --gzip > iot23.archive.gz
-docker compose exec -T mongo mongorestore --archive --gzip --drop < iot23.archive.gz
-```
-Prévoir un fichier de plusieurs Go. Les index sont recréés à la restauration, ce qui prend du temps.
+## Partie C (classifieurs)
+- Déséquilibre global : 294 449 255 malveillants (90,5 %) contre 30 860 691 bénins (9,5 %). Voir `clean/desequilibre_par_capture.csv`.
+- 12 captures sont à plus de 99 % malveillantes : accuracy trompeuse, utiliser précision, rappel, F1 et matrice de confusion.
+- Découpage conseillé SANS fuite : par capture (par exemple test sur 35-1 et 43-1, qui sont les seules avec beaucoup de bénins).
+- À NE PAS utiliser comme features : src_ip, dst_ip, ts, ts_epoch, uid, capture_id (risque de surapprentissage propre à ce jeu de données). `detailed_label` n'est qu'une cible (multi-classe), jamais une feature.
+- Valeurs manquantes : à imputer ou à encoder explicitement (ex. service manquant = "none", duration/octets manquants = 0 avec un indicateur).

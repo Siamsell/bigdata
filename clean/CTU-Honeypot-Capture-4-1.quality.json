@@ -1,6 +1,6 @@
 {
   "capture_id": "CTU-Honeypot-Capture-4-1",
-  "source_file": "D:\\Projects\\iot23-project\\raw\\opt\\Malware-Project\\BigDataset\\IoTScenarios\\CTU-Honeypot-Capture-4-1\\bro\\conn.log.labeled",
+  "source_file": "data\\raw\\opt\\Malware-Project\\BigDataset\\IoTScenarios\\CTU-Honeypot-Capture-4-1\\bro\\conn.log.labeled",
   "sha256": "aebe40ea0e03b120265a5c7bc140dd9b0d3fe2fce65559e84776b7dd5360e71e",
   "data_lines_in_file": 452,
   "rows_raw": 452,
