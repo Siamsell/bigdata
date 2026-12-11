@@ -33,7 +33,7 @@ documents = list(
             "label": 1
         }
     )
-    .sort("ts_epoch", -1)
+    .sort("_id", -1)
     .limit(MAX_EVENTS)
 )
 
